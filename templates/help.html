@@ -1,0 +1,339 @@
+{% extends 'base.html' %}
+
+{% block title %}Help & Documentation{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-question-circle me-2"></i>Help & Documentation</h2>
+            <p class="text-muted">Learn about Intrusion Detection Systems, attack types, and how to use this application.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="card sticky-top" style="top: 80px;">
+                <div class="card-header">
+                    <h6 class="mb-0">Quick Navigation</h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="#what-is-ids" class="list-group-item list-group-item-action">What is IDS?</a>
+                    <a href="#attack-types" class="list-group-item list-group-item-action">Attack Types</a>
+                    <a href="#ml-approach" class="list-group-item list-group-item-action">ML Approach</a>
+                    <a href="#demo-steps" class="list-group-item list-group-item-action">Demo Steps</a>
+                    <a href="#features" class="list-group-item list-group-item-action">Features</a>
+                    <a href="#tech-stack" class="list-group-item list-group-item-action">Tech Stack</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            <section id="what-is-ids" class="mb-5">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="bi bi-shield-check me-2"></i>What is an Intrusion Detection System (IDS)?</h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="lead">An Intrusion Detection System (IDS) is a security tool that monitors network traffic for suspicious activity and potential threats.</p>
+                        
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <h5><i class="bi bi-eye text-primary me-2"></i>How IDS Works</h5>
+                                <ol>
+                                    <li><strong>Traffic Monitoring:</strong> Captures and analyzes network packets in real-time</li>
+                                    <li><strong>Pattern Matching:</strong> Compares traffic against known attack signatures</li>
+                                    <li><strong>Anomaly Detection:</strong> Identifies unusual behavior that deviates from normal patterns</li>
+                                    <li><strong>Alert Generation:</strong> Notifies administrators of potential threats</li>
+                                </ol>
+                            </div>
+                            <div class="col-md-6">
+                                <h5><i class="bi bi-diagram-2 text-success me-2"></i>Normal vs Malicious Traffic</h5>
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr><th>Normal Traffic</th><th>Malicious Traffic</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>Regular browsing patterns</td><td>Unusual connection rates</td></tr>
+                                        <tr><td>Known services/ports</td><td>Scanning multiple ports</td></tr>
+                                        <tr><td>Authenticated users</td><td>Spoofed identities</td></tr>
+                                        <tr><td>Reasonable data volumes</td><td>Flood of requests</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="attack-types" class="mb-5">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h4 class="mb-0"><i class="bi bi-bug me-2"></i>Types of Network Attacks</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-4">
+                                <div class="attack-info-card">
+                                    <div class="attack-icon bg-danger">
+                                        <i class="bi bi-lightning-charge"></i>
+                                    </div>
+                                    <h5>DoS Attack</h5>
+                                    <p><strong>Denial of Service</strong></p>
+                                    <p>Overwhelms a target system with excessive requests, making it unavailable to legitimate users.</p>
+                                    <h6>Characteristics:</h6>
+                                    <ul class="small">
+                                        <li>High volume of requests from single source</li>
+                                        <li>Small packet sizes (SYN floods)</li>
+                                        <li>Very high packets per second</li>
+                                        <li>Targets specific services (HTTP, DNS)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-4">
+                                <div class="attack-info-card">
+                                    <div class="attack-icon bg-warning">
+                                        <i class="bi bi-diagram-3"></i>
+                                    </div>
+                                    <h5>ARP Spoofing</h5>
+                                    <p><strong>Address Resolution Protocol Attack</strong></p>
+                                    <p>Sends fake ARP messages to link attacker's MAC address with a legitimate IP address.</p>
+                                    <h6>Characteristics:</h6>
+                                    <ul class="small">
+                                        <li>Uses ARP protocol (no IP layer)</li>
+                                        <li>Small fixed-size packets (28-60 bytes)</li>
+                                        <li>No TCP/UDP ports involved</li>
+                                        <li>Enables man-in-the-middle attacks</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-4">
+                                <div class="attack-info-card">
+                                    <div class="attack-icon bg-info">
+                                        <i class="bi bi-search"></i>
+                                    </div>
+                                    <h5>Port Scanning</h5>
+                                    <p><strong>Network Reconnaissance</strong></p>
+                                    <p>Systematically probes server ports to find open services and potential vulnerabilities.</p>
+                                    <h6>Characteristics:</h6>
+                                    <ul class="small">
+                                        <li>Connects to many different ports</li>
+                                        <li>Uses TCP SYN packets</li>
+                                        <li>Short-lived connections</li>
+                                        <li>Sequential or random port access</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="ml-approach" class="mb-5">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="mb-0"><i class="bi bi-cpu me-2"></i>Machine Learning Approach</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row align-items-center mb-4">
+                            <div class="col-md-8">
+                                <h5>How ML is Used in This IDS</h5>
+                                <p>This system uses a <strong>Random Forest Classifier</strong> trained on network traffic features to classify packets into four categories: Normal, DoS, ARP Spoof, and Port Scan.</p>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <img src="https://scikit-learn.org/stable/_static/scikit-learn-logo-small.png" alt="scikit-learn" class="img-fluid" style="max-width: 150px;">
+                            </div>
+                        </div>
+                        
+                        <div class="pipeline-steps">
+                            <div class="pipeline-step">
+                                <div class="step-number">1</div>
+                                <h6>Data Collection</h6>
+                                <p>Capture or upload network packets (PCAP/CSV format)</p>
+                            </div>
+                            <div class="pipeline-arrow"><i class="bi bi-arrow-right"></i></div>
+                            <div class="pipeline-step">
+                                <div class="step-number">2</div>
+                                <h6>Feature Extraction</h6>
+                                <p>Extract: IPs, ports, protocol, packet size, TCP flags, connection stats</p>
+                            </div>
+                            <div class="pipeline-arrow"><i class="bi bi-arrow-right"></i></div>
+                            <div class="pipeline-step">
+                                <div class="step-number">3</div>
+                                <h6>Model Prediction</h6>
+                                <p>Random Forest classifies each packet with confidence score</p>
+                            </div>
+                            <div class="pipeline-arrow"><i class="bi bi-arrow-right"></i></div>
+                            <div class="pipeline-step">
+                                <div class="step-number">4</div>
+                                <h6>Alert & Visualize</h6>
+                                <p>Display results, generate alerts, show charts</p>
+                            </div>
+                        </div>
+                        
+                        <h5 class="mt-4">Features Used for Classification</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="list-group">
+                                    <li class="list-group-item"><code>src_port</code> - Source Port</li>
+                                    <li class="list-group-item"><code>dst_port</code> - Destination Port</li>
+                                    <li class="list-group-item"><code>protocol</code> - Protocol (TCP/UDP/ICMP/ARP)</li>
+                                    <li class="list-group-item"><code>packet_length</code> - Size in bytes</li>
+                                    <li class="list-group-item"><code>tcp_flags</code> - TCP flags (SYN, ACK, etc.)</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-group">
+                                    <li class="list-group-item"><code>packets_per_second</code> - Traffic rate</li>
+                                    <li class="list-group-item"><code>bytes_per_second</code> - Bandwidth usage</li>
+                                    <li class="list-group-item"><code>unique_dst_ports</code> - Port diversity</li>
+                                    <li class="list-group-item"><code>connection_count</code> - Active connections</li>
+                                    <li class="list-group-item"><code>avg_packet_size</code> - Mean packet size</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="demo-steps" class="mb-5">
+                <div class="card">
+                    <div class="card-header bg-warning">
+                        <h4 class="mb-0"><i class="bi bi-mortarboard me-2"></i>Demo Steps for Viva</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Follow these steps during your project demonstration to showcase all features.
+                        </div>
+                        
+                        <ol class="demo-steps-list">
+                            <li>
+                                <strong>Login to the Application</strong>
+                                <p>Use credentials: <code>admin / admin123</code> or <code>teacher / demo2024</code></p>
+                            </li>
+                            <li>
+                                <strong>View Dashboard</strong>
+                                <p>Show the initial empty state with KPI cards and attack distribution chart.</p>
+                            </li>
+                            <li>
+                                <strong>Run Analysis</strong>
+                                <p>Go to <strong>Analysis</strong> page. Either:</p>
+                                <ul>
+                                    <li>Click "Start Simulation" to generate synthetic traffic, OR</li>
+                                    <li>Upload a sample CSV/PCAP file</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>View Results</strong>
+                                <p>See the packets analyzed, alerts generated, and attack type breakdown.</p>
+                            </li>
+                            <li>
+                                <strong>Check Dashboard</strong>
+                                <p>Return to Dashboard to see updated statistics and recent alerts table.</p>
+                            </li>
+                            <li>
+                                <strong>Explore Visualizations</strong>
+                                <p>Go to <strong>Visualizations</strong> page to show:</p>
+                                <ul>
+                                    <li>Attack distribution pie chart</li>
+                                    <li>Traffic timeline graph</li>
+                                    <li>Top talkers and attackers</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>Show Model Performance</strong>
+                                <p>Go to <strong>Reports</strong> page to display ML metrics (accuracy, precision, recall, F1-score) and confusion matrix.</p>
+                            </li>
+                            <li>
+                                <strong>Export Results</strong>
+                                <p>Demonstrate CSV export functionality from the Reports page.</p>
+                            </li>
+                            <li>
+                                <strong>Explain Theory</strong>
+                                <p>Use this <strong>Help</strong> page to explain IDS concepts, attack types, and ML approach to the examiner.</p>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="features" class="mb-5">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0"><i class="bi bi-stars me-2"></i>Application Features</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>Core Features</h5>
+                                <ul class="feature-list">
+                                    <li><i class="bi bi-check-circle-fill text-success"></i> Real-time packet simulation</li>
+                                    <li><i class="bi bi-check-circle-fill text-success"></i> PCAP/CSV file upload</li>
+                                    <li><i class="bi bi-check-circle-fill text-success"></i> ML-based classification</li>
+                                    <li><i class="bi bi-check-circle-fill text-success"></i> Attack detection (DoS, ARP, Scan)</li>
+                                    <li><i class="bi bi-check-circle-fill text-success"></i> Interactive dashboard</li>
+                                    <li><i class="bi bi-check-circle-fill text-success"></i> Data visualizations</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h5>Additional Features</h5>
+                                <ul class="feature-list">
+                                    <li><i class="bi bi-check-circle-fill text-success"></i> Simple authentication</li>
+                                    <li><i class="bi bi-check-circle-fill text-success"></i> CSV export</li>
+                                    <li><i class="bi bi-check-circle-fill text-success"></i> Model metrics display</li>
+                                    <li><i class="bi bi-check-circle-fill text-success"></i> Top talkers analysis</li>
+                                    <li><i class="bi bi-check-circle-fill text-success"></i> Responsive design</li>
+                                    <li><i class="bi bi-check-circle-fill text-success"></i> Detailed documentation</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tech-stack" class="mb-5">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h4 class="mb-0"><i class="bi bi-stack me-2"></i>Technology Stack</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <h5>Backend</h5>
+                                <ul class="list-unstyled">
+                                    <li><strong>Python 3.11</strong> - Programming language</li>
+                                    <li><strong>Flask</strong> - Web framework</li>
+                                    <li><strong>Scapy</strong> - Packet manipulation</li>
+                                    <li><strong>scikit-learn</strong> - Machine learning</li>
+                                    <li><strong>pandas/numpy</strong> - Data processing</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <h5>Frontend</h5>
+                                <ul class="list-unstyled">
+                                    <li><strong>HTML5/CSS3</strong> - Structure & styling</li>
+                                    <li><strong>Bootstrap 5</strong> - UI framework</li>
+                                    <li><strong>JavaScript</strong> - Interactivity</li>
+                                    <li><strong>Chart.js</strong> - Visualizations</li>
+                                    <li><strong>Bootstrap Icons</strong> - Icons</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <h5>ML Model</h5>
+                                <ul class="list-unstyled">
+                                    <li><strong>Algorithm:</strong> Random Forest</li>
+                                    <li><strong>Classes:</strong> 4 (Normal + 3 attacks)</li>
+                                    <li><strong>Features:</strong> 10 network features</li>
+                                    <li><strong>Training:</strong> Synthetic dataset</li>
+                                    <li><strong>Metrics:</strong> Accuracy, F1, etc.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

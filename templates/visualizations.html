@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+
+{% block title %}Visualizations{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2><i class="bi bi-bar-chart-fill me-2"></i>Visualizations</h2>
+                <button class="btn btn-outline-primary" onclick="refreshCharts()">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Refresh Charts
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Attack Type Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="attackDistChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Attack Counts</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="attackBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Traffic Timeline</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="timelineChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-person-lines-fill me-2"></i>Top Talkers (by Packets)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>IP Address</th>
+                                    <th>Packet Count</th>
+                                    <th>Visual</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topPacketsBody">
+                                <tr><td colspan="4" class="text-center text-muted">No data available</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-diamond me-2"></i>Top Attackers (by Alerts)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>IP Address</th>
+                                    <th>Attack Count</th>
+                                    <th>Visual</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topAttacksBody">
+                                <tr><td colspan="4" class="text-center text-muted">No data available</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-activity me-2"></i>Protocol Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="protocolChart" height="80"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let attackDistChart, attackBarChart, timelineChart, protocolChart;
+
+document.addEventListener('DOMContentLoaded', function() {
+    initCharts();
+    refreshCharts();
+});
+
+function initCharts() {
+    const pieCtx = document.getElementById('attackDistChart').getContext('2d');
+    attackDistChart = new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Normal', 'DoS', 'ARP Spoof', 'Port Scan'],
+            datasets: [{
+                data: [0, 0, 0, 0],
+                backgroundColor: ['#28a745', '#dc3545', '#ffc107', '#17a2b8'],
+                borderWidth: 3,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+    
+    const barCtx = document.getElementById('attackBarChart').getContext('2d');
+    attackBarChart = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Normal', 'DoS', 'ARP Spoof', 'Port Scan'],
+            datasets: [{
+                label: 'Count',
+                data: [0, 0, 0, 0],
+                backgroundColor: ['#28a745', '#dc3545', '#ffc107', '#17a2b8'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+    
+    const timeCtx = document.getElementById('timelineChart').getContext('2d');
+    timelineChart = new Chart(timeCtx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                { label: 'Normal', data: [], borderColor: '#28a745', fill: false, tension: 0.1 },
+                { label: 'DoS', data: [], borderColor: '#dc3545', fill: false, tension: 0.1 },
+                { label: 'ARP Spoof', data: [], borderColor: '#ffc107', fill: false, tension: 0.1 },
+                { label: 'Port Scan', data: [], borderColor: '#17a2b8', fill: false, tension: 0.1 }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top' }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+    
+    const protoCtx = document.getElementById('protocolChart').getContext('2d');
+    protocolChart = new Chart(protoCtx, {
+        type: 'bar',
+        data: {
+            labels: ['TCP', 'UDP', 'ICMP', 'ARP', 'Other'],
+            datasets: [{
+                label: 'Packets',
+                data: [0, 0, 0, 0, 0],
+                backgroundColor: ['#6f42c1', '#20c997', '#fd7e14', '#e83e8c', '#6c757d']
+            }]
+        },
+        options: {
+            responsive: true,
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+}
+
+async function refreshCharts() {
+    try {
+        const [statsRes, timelineRes, talkersRes, historyRes] = await Promise.all([
+            fetch('/api/stats'),
+            fetch('/api/timeline'),
+            fetch('/api/top-talkers'),
+            fetch('/api/history?limit=500')
+        ]);
+        
+        const stats = await statsRes.json();
+        const timeline = await timelineRes.json();
+        const talkers = await talkersRes.json();
+        const history = await historyRes.json();
+        
+        attackDistChart.data.datasets[0].data = [
+            stats.attack_counts.Normal,
+            stats.attack_counts.DoS,
+            stats.attack_counts['ARP Spoof'],
+            stats.attack_counts['Port Scan']
+        ];
+        attackDistChart.update();
+        
+        attackBarChart.data.datasets[0].data = [
+            stats.attack_counts.Normal,
+            stats.attack_counts.DoS,
+            stats.attack_counts['ARP Spoof'],
+            stats.attack_counts['Port Scan']
+        ];
+        attackBarChart.update();
+        
+        timelineChart.data.labels = timeline.labels;
+        timelineChart.data.datasets[0].data = timeline.data.Normal;
+        timelineChart.data.datasets[1].data = timeline.data.DoS;
+        timelineChart.data.datasets[2].data = timeline.data['ARP Spoof'];
+        timelineChart.data.datasets[3].data = timeline.data['Port Scan'];
+        timelineChart.update();
+        
+        const protoCounts = { 6: 0, 17: 0, 1: 0, 0: 0, other: 0 };
+        history.forEach(h => {
+            const proto = h.protocol;
+            if (proto in protoCounts) protoCounts[proto]++;
+            else protoCounts.other++;
+        });
+        protocolChart.data.datasets[0].data = [
+            protoCounts[6], protoCounts[17], protoCounts[1], protoCounts[0], protoCounts.other
+        ];
+        protocolChart.update();
+        
+        updateTopTalkers(talkers);
+        
+    } catch (error) {
+        console.error('Error refreshing charts:', error);
+    }
+}
+
+function updateTopTalkers(data) {
+    const packetsBody = document.getElementById('topPacketsBody');
+    const attacksBody = document.getElementById('topAttacksBody');
+    
+    if (data.top_by_packets.length === 0) {
+        packetsBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No data available</td></tr>';
+    } else {
+        const maxPackets = data.top_by_packets[0]?.count || 1;
+        packetsBody.innerHTML = data.top_by_packets.map((item, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td><code>${item.ip}</code></td>
+                <td>${item.count}</td>
+                <td>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar bg-primary" style="width: ${(item.count / maxPackets) * 100}%"></div>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+    
+    if (data.top_by_attacks.length === 0) {
+        attacksBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No data available</td></tr>';
+    } else {
+        const maxAttacks = data.top_by_attacks[0]?.count || 1;
+        attacksBody.innerHTML = data.top_by_attacks.map((item, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td><code>${item.ip}</code></td>
+                <td><span class="badge bg-danger">${item.count}</span></td>
+                <td>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar bg-danger" style="width: ${(item.count / maxAttacks) * 100}%"></div>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+}
+</script>
+{% endblock %}

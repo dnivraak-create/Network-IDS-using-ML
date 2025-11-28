@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Network IDS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="bi bi-shield-lock-fill login-icon"></i>
+                <h2>Network IDS</h2>
+                <p class="text-muted">Machine Learning Based Intrusion Detection System</p>
+            </div>
+            
+            {% if error %}
+            <div class="alert alert-danger" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i>{{ error }}
+            </div>
+            {% endif %}
+            
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control" id="username" name="username" placeholder="Enter username" required>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Enter password" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                </button>
+            </form>
+            
+            <div class="login-footer">
+                <p class="text-muted small mb-1">Demo Credentials:</p>
+                <p class="text-muted small mb-0"><strong>admin</strong> / admin123</p>
+                <p class="text-muted small"><strong>teacher</strong> / demo2024</p>
+            </div>
+        </div>
+        
+        <div class="login-info">
+            <h5>B.Tech Computer Networks Project</h5>
+            <p>Network Intrusion Detection System using Machine Learning</p>
+            <ul class="list-unstyled">
+                <li><i class="bi bi-check-circle me-2"></i>Detect DoS Attacks</li>
+                <li><i class="bi bi-check-circle me-2"></i>Detect ARP Spoofing</li>
+                <li><i class="bi bi-check-circle me-2"></i>Detect Port Scanning</li>
+                <li><i class="bi bi-check-circle me-2"></i>Real-time Analysis</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

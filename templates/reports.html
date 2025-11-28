@@ -1,0 +1,322 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-file-earmark-text me-2"></i>Reports & Export</h2>
+            <p class="text-muted">View model performance metrics and export analysis results.</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-cpu me-2"></i>ML Model Performance</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <div class="metric-box">
+                                <h3 id="accuracy">--</h3>
+                                <small>Accuracy</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="metric-box">
+                                <h3 id="precision">--</h3>
+                                <small>Precision</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <div class="metric-box">
+                                <h3 id="recall">--</h3>
+                                <small>Recall</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="metric-box">
+                                <h3 id="f1score">--</h3>
+                                <small>F1 Score</small>
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
+                    <button class="btn btn-outline-primary w-100" onclick="retrainModel()">
+                        <i class="bi bi-arrow-repeat me-2"></i>Retrain Model
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-grid-3x3 me-2"></i>Confusion Matrix</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center confusion-matrix">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>Normal</th>
+                                    <th>DoS</th>
+                                    <th>ARP</th>
+                                    <th>Scan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="confusionMatrix">
+                                <tr><td>Normal</td><td>--</td><td>--</td><td>--</td><td>--</td></tr>
+                                <tr><td>DoS</td><td>--</td><td>--</td><td>--</td><td>--</td></tr>
+                                <tr><td>ARP</td><td>--</td><td>--</td><td>--</td><td>--</td></tr>
+                                <tr><td>Scan</td><td>--</td><td>--</td><td>--</td><td>--</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-muted small text-center mb-0">Rows = Actual, Columns = Predicted</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-file-code me-2"></i>Classification Report</h5>
+                </div>
+                <div class="card-body">
+                    <pre id="classificationReport" class="bg-light p-3">Loading...</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-download me-2"></i>Export Options</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="d-grid">
+                                <a href="/api/export/csv" class="btn btn-outline-success btn-lg">
+                                    <i class="bi bi-filetype-csv me-2"></i>Export as CSV
+                                </a>
+                            </div>
+                            <small class="text-muted d-block mt-2">Download all analysis results as a CSV file for further processing in Excel or other tools.</small>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="d-grid">
+                                <button class="btn btn-outline-primary btn-lg" onclick="copyReportToClipboard()">
+                                    <i class="bi bi-clipboard me-2"></i>Copy Summary
+                                </button>
+                            </div>
+                            <small class="text-muted d-block mt-2">Copy a text summary of the current analysis to your clipboard.</small>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="d-grid">
+                                <button class="btn btn-outline-info btn-lg" onclick="printReport()">
+                                    <i class="bi bi-printer me-2"></i>Print Report
+                                </button>
+                            </div>
+                            <small class="text-muted d-block mt-2">Print or save as PDF the current dashboard view.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Analysis Summary</h5>
+                </div>
+                <div class="card-body" id="summaryContent">
+                    <div class="text-center text-muted">
+                        <i class="bi bi-hourglass-split display-4"></i>
+                        <p class="mt-3">Run some analysis first to see the summary here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadModelMetrics();
+    loadSummary();
+});
+
+async function loadModelMetrics() {
+    try {
+        const response = await fetch('/api/model/metrics');
+        const metrics = await response.json();
+        
+        document.getElementById('accuracy').textContent = (metrics.accuracy * 100).toFixed(1) + '%';
+        document.getElementById('precision').textContent = (metrics.precision * 100).toFixed(1) + '%';
+        document.getElementById('recall').textContent = (metrics.recall * 100).toFixed(1) + '%';
+        document.getElementById('f1score').textContent = (metrics.f1_score * 100).toFixed(1) + '%';
+        
+        if (metrics.confusion_matrix) {
+            const cm = metrics.confusion_matrix;
+            const labels = ['Normal', 'DoS', 'ARP', 'Scan'];
+            let html = '';
+            for (let i = 0; i < cm.length; i++) {
+                html += `<tr><td><strong>${labels[i]}</strong></td>`;
+                for (let j = 0; j < cm[i].length; j++) {
+                    const val = cm[i][j];
+                    const cls = i === j ? 'bg-success text-white' : (val > 0 ? 'bg-warning' : '');
+                    html += `<td class="${cls}">${val}</td>`;
+                }
+                html += '</tr>';
+            }
+            document.getElementById('confusionMatrix').innerHTML = html;
+        }
+        
+        if (metrics.classification_report) {
+            document.getElementById('classificationReport').textContent = metrics.classification_report;
+        }
+        
+    } catch (error) {
+        console.error('Error loading metrics:', error);
+    }
+}
+
+async function loadSummary() {
+    try {
+        const response = await fetch('/api/stats');
+        const stats = await response.json();
+        
+        if (stats.total_packets === 0) {
+            return;
+        }
+        
+        const html = `
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Traffic Statistics</h5>
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Total Packets Analyzed</span>
+                            <strong>${stats.total_packets}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Total Alerts Generated</span>
+                            <strong class="text-danger">${stats.total_alerts}</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Normal Traffic</span>
+                            <strong class="text-success">${stats.normal_percentage}%</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>Malicious Traffic</span>
+                            <strong class="text-danger">${stats.malicious_percentage}%</strong>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h5>Attack Breakdown</h5>
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span><i class="bi bi-check-circle text-success me-2"></i>Normal</span>
+                            <span class="badge bg-success">${stats.attack_counts.Normal}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span><i class="bi bi-lightning-charge text-danger me-2"></i>DoS Attack</span>
+                            <span class="badge bg-danger">${stats.attack_counts.DoS}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span><i class="bi bi-diagram-3 text-warning me-2"></i>ARP Spoof</span>
+                            <span class="badge bg-warning text-dark">${stats.attack_counts['ARP Spoof']}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span><i class="bi bi-search text-info me-2"></i>Port Scan</span>
+                            <span class="badge bg-info">${stats.attack_counts['Port Scan']}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('summaryContent').innerHTML = html;
+        
+    } catch (error) {
+        console.error('Error loading summary:', error);
+    }
+}
+
+async function retrainModel() {
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Training...';
+    
+    try {
+        const response = await fetch('/api/model/retrain', { method: 'POST' });
+        const data = await response.json();
+        
+        if (data.success) {
+            showToast('Model retrained successfully!', 'success');
+            loadModelMetrics();
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('Error retraining model', 'danger');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-arrow-repeat me-2"></i>Retrain Model';
+    }
+}
+
+async function copyReportToClipboard() {
+    try {
+        const stats = await (await fetch('/api/stats')).json();
+        
+        const report = `
+Network IDS Analysis Report
+Generated: ${new Date().toLocaleString()}
+================================
+
+Traffic Statistics:
+- Total Packets: ${stats.total_packets}
+- Total Alerts: ${stats.total_alerts}
+- Normal Traffic: ${stats.normal_percentage}%
+- Malicious Traffic: ${stats.malicious_percentage}%
+
+Attack Breakdown:
+- Normal: ${stats.attack_counts.Normal}
+- DoS Attacks: ${stats.attack_counts.DoS}
+- ARP Spoof: ${stats.attack_counts['ARP Spoof']}
+- Port Scans: ${stats.attack_counts['Port Scan']}
+
+================================
+Network IDS using Machine Learning
+B.Tech Computer Networks Project
+        `.trim();
+        
+        await navigator.clipboard.writeText(report);
+        showToast('Report copied to clipboard!', 'success');
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('Error copying report', 'danger');
+    }
+}
+
+function printReport() {
+    window.print();
+}
+</script>
+{% endblock %}

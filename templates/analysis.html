@@ -1,0 +1,417 @@
+{% extends 'base.html' %}
+
+{% block title %}Analysis{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-search me-2"></i>Network Traffic Analysis</h2>
+            <p class="text-muted">Choose a mode to analyze network traffic and detect potential attacks.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-broadcast me-2"></i>Mode A: Live/Simulated Capture</h5>
+                </div>
+                <div class="card-body">
+                    <p>Simulate real-time network traffic capture with a mix of normal and attack patterns.</p>
+                    
+                    <div class="mb-3">
+                        <label for="packetCount" class="form-label">Number of Packets</label>
+                        <input type="range" class="form-range" id="packetCount" min="10" max="200" value="50">
+                        <div class="d-flex justify-content-between">
+                            <small>10</small>
+                            <span id="packetCountValue">50 packets</span>
+                            <small>200</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="attackRatio" class="form-label">Attack Probability</label>
+                        <input type="range" class="form-range" id="attackRatio" min="0" max="100" value="30">
+                        <div class="d-flex justify-content-between">
+                            <small>0%</small>
+                            <span id="attackRatioValue">30%</span>
+                            <small>100%</small>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary btn-lg" id="startCaptureBtn" onclick="startSimulation()">
+                            <i class="bi bi-play-circle me-2"></i>Start Simulation
+                        </button>
+                        <button class="btn btn-warning" id="liveCaptureBtn" onclick="startLiveCapture()">
+                            <i class="bi bi-broadcast me-2"></i>Start Live Capture (Background)
+                        </button>
+                    </div>
+                    
+                    <div id="captureStatus" class="mt-3 d-none">
+                        <div class="alert alert-info">
+                            <div class="d-flex align-items-center">
+                                <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                <span id="captureStatusText">Capturing packets...</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-danger w-100" onclick="stopCapture()">
+                            <i class="bi bi-stop-circle me-2"></i>Stop Capture & Analyze
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-upload me-2"></i>Mode B: File Upload</h5>
+                </div>
+                <div class="card-body">
+                    <p>Upload a PCAP or CSV file containing network traffic data for analysis.</p>
+                    
+                    <div class="upload-zone" id="uploadZone">
+                        <i class="bi bi-cloud-upload upload-icon"></i>
+                        <h5>Drag & Drop or Click to Upload</h5>
+                        <p class="text-muted">Supports .csv and .pcap files</p>
+                        <input type="file" id="fileInput" accept=".csv,.pcap,.pcapng" class="d-none">
+                    </div>
+                    
+                    <div id="fileInfo" class="mt-3 d-none">
+                        <div class="alert alert-secondary">
+                            <i class="bi bi-file-earmark me-2"></i>
+                            <span id="fileName"></span>
+                            <button class="btn btn-sm btn-outline-secondary float-end" onclick="clearFile()">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        </div>
+                        <button class="btn btn-success w-100" onclick="uploadAndAnalyze()">
+                            <i class="bi bi-cpu me-2"></i>Analyze File
+                        </button>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="mt-3">
+                        <h6>Sample CSV Format:</h6>
+                        <pre class="bg-light p-2 small">timestamp,src_ip,dst_ip,src_port,dst_port,protocol,packet_length,flags
+2024-01-15 10:30:00,192.168.1.100,10.0.0.1,54321,80,6,1200,16
+2024-01-15 10:30:01,203.0.113.50,10.0.0.1,12345,80,6,64,2</pre>
+                        <button class="btn btn-outline-primary btn-sm" onclick="downloadSampleCSV()">
+                            <i class="bi bi-download me-2"></i>Download Sample CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row" id="resultsSection" style="display: none;">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Analysis Results</h5>
+                    <div>
+                        <span class="badge bg-primary me-2" id="resultTotal">0 packets</span>
+                        <span class="badge bg-danger" id="resultAlerts">0 alerts</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-3 col-sm-6 mb-2">
+                            <div class="result-stat bg-success text-white">
+                                <h4 id="resNormal">0</h4>
+                                <small>Normal</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-2">
+                            <div class="result-stat bg-danger text-white">
+                                <h4 id="resDoS">0</h4>
+                                <small>DoS</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-2">
+                            <div class="result-stat bg-warning">
+                                <h4 id="resARP">0</h4>
+                                <small>ARP Spoof</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-2">
+                            <div class="result-stat bg-info text-white">
+                                <h4 id="resScan">0</h4>
+                                <small>Port Scan</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Source</th>
+                                    <th>Destination</th>
+                                    <th>Protocol</th>
+                                    <th>Length</th>
+                                    <th>Classification</th>
+                                    <th>Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let selectedFile = null;
+
+document.getElementById('packetCount').addEventListener('input', function() {
+    document.getElementById('packetCountValue').textContent = this.value + ' packets';
+});
+
+document.getElementById('attackRatio').addEventListener('input', function() {
+    document.getElementById('attackRatioValue').textContent = this.value + '%';
+});
+
+const uploadZone = document.getElementById('uploadZone');
+const fileInput = document.getElementById('fileInput');
+
+uploadZone.addEventListener('click', () => fileInput.click());
+
+uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadZone.classList.add('dragover');
+});
+
+uploadZone.addEventListener('dragleave', () => {
+    uploadZone.classList.remove('dragover');
+});
+
+uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    const files = e.dataTransfer.files;
+    if (files.length > 0) handleFileSelect(files[0]);
+});
+
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) handleFileSelect(e.target.files[0]);
+});
+
+function handleFileSelect(file) {
+    selectedFile = file;
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileInfo').classList.remove('d-none');
+    uploadZone.classList.add('d-none');
+}
+
+function clearFile() {
+    selectedFile = null;
+    fileInput.value = '';
+    document.getElementById('fileInfo').classList.add('d-none');
+    uploadZone.classList.remove('d-none');
+}
+
+async function startSimulation() {
+    const count = document.getElementById('packetCount').value;
+    const attackRatio = document.getElementById('attackRatio').value / 100;
+    
+    const btn = document.getElementById('startCaptureBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing...';
+    
+    try {
+        const response = await fetch('/api/simulate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ count: parseInt(count), attack_ratio: attackRatio })
+        });
+        
+        const data = await response.json();
+        displayResults(data);
+        showToast(`Analyzed ${data.total_packets} packets successfully!`, 'success');
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('Error during simulation', 'danger');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-play-circle me-2"></i>Start Simulation';
+    }
+}
+
+async function startLiveCapture() {
+    const count = document.getElementById('packetCount').value;
+    const attackRatio = document.getElementById('attackRatio').value / 100;
+    
+    try {
+        const response = await fetch('/api/capture/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ count: parseInt(count), attack_ratio: attackRatio })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            document.getElementById('captureStatus').classList.remove('d-none');
+            document.getElementById('startCaptureBtn').disabled = true;
+            document.getElementById('liveCaptureBtn').disabled = true;
+            pollCaptureStatus();
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('Error starting capture', 'danger');
+    }
+}
+
+async function pollCaptureStatus() {
+    try {
+        const response = await fetch('/api/capture/status');
+        const data = await response.json();
+        
+        document.getElementById('captureStatusText').textContent = 
+            `Capturing packets... (${data.packets_captured} captured)`;
+        
+        if (data.is_running) {
+            setTimeout(pollCaptureStatus, 500);
+        } else {
+            stopCapture();
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+
+async function stopCapture() {
+    try {
+        const response = await fetch('/api/capture/stop', { method: 'POST' });
+        const data = await response.json();
+        
+        document.getElementById('captureStatus').classList.add('d-none');
+        document.getElementById('startCaptureBtn').disabled = false;
+        document.getElementById('liveCaptureBtn').disabled = false;
+        
+        if (data.total_packets > 0) {
+            displayResults(data);
+            showToast(`Captured and analyzed ${data.total_packets} packets!`, 'success');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+
+async function uploadAndAnalyze() {
+    if (!selectedFile) {
+        showToast('Please select a file first', 'warning');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    
+    try {
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing...';
+        
+        const response = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            showToast(data.error, 'danger');
+        } else {
+            displayResults(data);
+            showToast(`Analyzed ${data.total_packets} packets from ${data.filename}`, 'success');
+        }
+        
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-cpu me-2"></i>Analyze File';
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('Error uploading file', 'danger');
+    }
+}
+
+function displayResults(data) {
+    document.getElementById('resultsSection').style.display = 'block';
+    
+    document.getElementById('resultTotal').textContent = data.total_packets + ' packets';
+    document.getElementById('resultAlerts').textContent = data.new_alerts + ' alerts';
+    
+    document.getElementById('resNormal').textContent = data.attack_counts.Normal || 0;
+    document.getElementById('resDoS').textContent = data.attack_counts.DoS || 0;
+    document.getElementById('resARP').textContent = data.attack_counts['ARP Spoof'] || 0;
+    document.getElementById('resScan').textContent = data.attack_counts['Port Scan'] || 0;
+    
+    const tbody = document.getElementById('resultsBody');
+    const results = data.results || [];
+    
+    tbody.innerHTML = results.slice(0, 50).map(r => `
+        <tr class="${r.prediction.label !== 'Normal' ? 'table-danger' : ''}">
+            <td>${formatTime(r.timestamp)}</td>
+            <td><code>${r.src_ip}</code></td>
+            <td><code>${r.dst_ip}</code></td>
+            <td>${getProtocolName(r.protocol)}</td>
+            <td>${r.packet_length} bytes</td>
+            <td><span class="badge ${getBadgeClass(r.prediction.label)}">${r.prediction.label}</span></td>
+            <td>${r.prediction.confidence}%</td>
+        </tr>
+    `).join('');
+    
+    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function formatTime(ts) {
+    if (!ts) return 'N/A';
+    return new Date(ts).toLocaleTimeString();
+}
+
+function getProtocolName(proto) {
+    const protocols = { 6: 'TCP', 17: 'UDP', 1: 'ICMP', 0: 'ARP' };
+    return protocols[proto] || proto;
+}
+
+function getBadgeClass(label) {
+    const classes = {
+        'Normal': 'bg-success',
+        'DoS': 'bg-danger',
+        'ARP Spoof': 'bg-warning text-dark',
+        'Port Scan': 'bg-info'
+    };
+    return classes[label] || 'bg-secondary';
+}
+
+function downloadSampleCSV() {
+    const csv = `timestamp,src_ip,dst_ip,src_port,dst_port,protocol,packet_length,flags
+2024-01-15 10:30:00,192.168.1.100,10.0.0.1,54321,80,6,1200,16
+2024-01-15 10:30:01,192.168.1.101,10.0.0.1,54322,443,6,800,24
+2024-01-15 10:30:02,203.0.113.50,10.0.0.1,12345,80,6,64,2
+2024-01-15 10:30:03,203.0.113.50,10.0.0.1,12346,80,6,64,2
+2024-01-15 10:30:04,198.51.100.25,192.168.1.100,0,0,0,42,0
+2024-01-15 10:30:05,192.0.2.100,10.0.0.1,45000,22,6,60,2
+2024-01-15 10:30:06,192.0.2.100,10.0.0.1,45001,23,6,60,2
+2024-01-15 10:30:07,192.0.2.100,10.0.0.1,45002,25,6,60,2`;
+    
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sample_traffic.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+</script>
+{% endblock %}

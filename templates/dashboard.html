@@ -1,0 +1,336 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2><i class="bi bi-speedometer2 me-2"></i>Dashboard</h2>
+                <div>
+                    <button class="btn btn-outline-secondary me-2" onclick="refreshStats()">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                    </button>
+                    <button class="btn btn-danger" onclick="clearAllData()">
+                        <i class="bi bi-trash me-1"></i>Clear Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card stat-primary">
+                <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
+                <div class="stat-content">
+                    <h3 id="totalPackets">0</h3>
+                    <p>Total Packets Analyzed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card stat-danger">
+                <div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div>
+                <div class="stat-content">
+                    <h3 id="totalAlerts">0</h3>
+                    <p>Total Alerts</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card stat-success">
+                <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-content">
+                    <h3 id="normalPct">0%</h3>
+                    <p>Normal Traffic</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card stat-warning">
+                <div class="stat-icon"><i class="bi bi-shield-exclamation"></i></div>
+                <div class="stat-content">
+                    <h3 id="maliciousPct">0%</h3>
+                    <p>Malicious Traffic</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="attack-card attack-normal">
+                <i class="bi bi-check-lg"></i>
+                <h4 id="normalCount">0</h4>
+                <p>Normal</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="attack-card attack-dos">
+                <i class="bi bi-lightning-charge"></i>
+                <h4 id="dosCount">0</h4>
+                <p>DoS Attacks</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="attack-card attack-arp">
+                <i class="bi bi-diagram-3"></i>
+                <h4 id="arpCount">0</h4>
+                <p>ARP Spoof</p>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="attack-card attack-scan">
+                <i class="bi bi-search"></i>
+                <h4 id="scanCount">0</h4>
+                <p>Port Scans</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-bell me-2"></i>Recent Alerts</h5>
+                    <span class="badge bg-danger" id="alertBadge">0</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="alertsTable">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Source IP</th>
+                                    <th>Destination IP</th>
+                                    <th>Protocol</th>
+                                    <th>Attack Type</th>
+                                    <th>Confidence</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alertsBody">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No alerts yet. Start analysis to detect threats.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Attack Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="attackPieChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-play-circle me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="d-grid">
+                                <button class="btn btn-primary btn-lg" onclick="window.location.href='/analysis'">
+                                    <i class="bi bi-search me-2"></i>Start Analysis
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="d-grid">
+                                <button class="btn btn-success btn-lg" onclick="quickSimulate()">
+                                    <i class="bi bi-lightning me-2"></i>Quick Simulation (50 packets)
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="d-grid">
+                                <button class="btn btn-info btn-lg" onclick="window.location.href='/visualizations'">
+                                    <i class="bi bi-bar-chart me-2"></i>View Visualizations
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let attackPieChart = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    initPieChart();
+    refreshStats();
+    loadAlerts();
+    setInterval(refreshStats, 5000);
+});
+
+function initPieChart() {
+    const ctx = document.getElementById('attackPieChart').getContext('2d');
+    attackPieChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Normal', 'DoS', 'ARP Spoof', 'Port Scan'],
+            datasets: [{
+                data: [0, 0, 0, 0],
+                backgroundColor: ['#28a745', '#dc3545', '#ffc107', '#17a2b8'],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+async function refreshStats() {
+    try {
+        const response = await fetch('/api/stats');
+        const data = await response.json();
+        
+        document.getElementById('totalPackets').textContent = data.total_packets;
+        document.getElementById('totalAlerts').textContent = data.total_alerts;
+        document.getElementById('normalPct').textContent = data.normal_percentage + '%';
+        document.getElementById('maliciousPct').textContent = data.malicious_percentage + '%';
+        
+        document.getElementById('normalCount').textContent = data.attack_counts.Normal;
+        document.getElementById('dosCount').textContent = data.attack_counts.DoS;
+        document.getElementById('arpCount').textContent = data.attack_counts['ARP Spoof'];
+        document.getElementById('scanCount').textContent = data.attack_counts['Port Scan'];
+        
+        if (attackPieChart) {
+            attackPieChart.data.datasets[0].data = [
+                data.attack_counts.Normal,
+                data.attack_counts.DoS,
+                data.attack_counts['ARP Spoof'],
+                data.attack_counts['Port Scan']
+            ];
+            attackPieChart.update();
+        }
+    } catch (error) {
+        console.error('Error refreshing stats:', error);
+    }
+}
+
+async function loadAlerts() {
+    try {
+        const response = await fetch('/api/alerts?limit=20');
+        const alerts = await response.json();
+        
+        const tbody = document.getElementById('alertsBody');
+        document.getElementById('alertBadge').textContent = alerts.length;
+        
+        if (alerts.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No alerts yet. Start analysis to detect threats.</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = alerts.map(alert => `
+            <tr class="${getAlertRowClass(alert.attack_type)}">
+                <td>${formatTimestamp(alert.timestamp)}</td>
+                <td><code>${alert.src_ip}</code></td>
+                <td><code>${alert.dst_ip}</code></td>
+                <td>${getProtocolName(alert.protocol)}</td>
+                <td><span class="badge ${getAttackBadgeClass(alert.attack_type)}">${alert.attack_type}</span></td>
+                <td>${alert.confidence}%</td>
+                <td><span class="badge bg-danger">Suspicious</span></td>
+            </tr>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading alerts:', error);
+    }
+}
+
+function getAlertRowClass(attackType) {
+    const classes = {
+        'DoS': 'table-danger',
+        'ARP Spoof': 'table-warning',
+        'Port Scan': 'table-info'
+    };
+    return classes[attackType] || '';
+}
+
+function getAttackBadgeClass(attackType) {
+    const classes = {
+        'Normal': 'bg-success',
+        'DoS': 'bg-danger',
+        'ARP Spoof': 'bg-warning text-dark',
+        'Port Scan': 'bg-info'
+    };
+    return classes[attackType] || 'bg-secondary';
+}
+
+function formatTimestamp(ts) {
+    if (!ts) return 'N/A';
+    const date = new Date(ts);
+    return date.toLocaleTimeString();
+}
+
+function getProtocolName(proto) {
+    const protocols = { 6: 'TCP', 17: 'UDP', 1: 'ICMP', 0: 'ARP' };
+    return protocols[proto] || proto;
+}
+
+async function quickSimulate() {
+    try {
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Simulating...';
+        
+        const response = await fetch('/api/simulate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ count: 50, attack_ratio: 0.3 })
+        });
+        
+        const data = await response.json();
+        
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-lightning me-2"></i>Quick Simulation (50 packets)';
+        
+        refreshStats();
+        loadAlerts();
+        
+        showToast(`Analyzed ${data.total_packets} packets. Found ${data.new_alerts} alerts.`, 'success');
+    } catch (error) {
+        console.error('Error:', error);
+        showToast('Error during simulation', 'danger');
+    }
+}
+
+async function clearAllData() {
+    if (!confirm('Are you sure you want to clear all analysis data?')) return;
+    
+    try {
+        await fetch('/api/clear', { method: 'POST' });
+        refreshStats();
+        loadAlerts();
+        showToast('All data cleared', 'info');
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+</script>
+{% endblock %}
