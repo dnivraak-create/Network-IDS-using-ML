@@ -1,0 +1,212 @@
+Act as a senior full-stack developer and ML engineer.
+I am a B.Tech CSE (AIML) 5th semester student building my COMPUTER NETWORKS project.
+📌 Project Topic (from my official project list):
+“Network Intrusion Detection System (IDS) Using Machine Learning”
+– Capture packets using Wireshark or Scapy
+– Detect anomalies using ML algorithms
+– Classify attacks like DoS, ARP spoof, and port scan
+I want you to build a COMPLETE, RUNNABLE WEB APPLICATION (frontend + backend + basic ML) for this topic with the following detailed requirements:
+========================================
+OVERALL GOAL & CONTEXT
+========================================
+Build an educational IDS web app that:
+Either captures network packets (using Scapy or similar in Python) OR reads from uploaded PCAP/sample CSV files.
+Extracts basic features from packet data.
+Uses a simple Machine Learning model to:
+Detect anomalies (normal vs suspicious).
+Classify suspicious traffic into DoS, ARP spoof, or Port scan attack categories.
+Displays results and alerts on a clean dashboard UI suitable for a college demo.
+The app should be simple enough to run on a normal laptop in a lab but still look professional and “project-level”.
+========================================
+2. TECH STACK PREFERENCE
+If possible, use the following (or similar equivalents if the platform prefers something else):
+Backend:
+Language: Python
+Framework: Flask or FastAPI (prefer FastAPI if easy)
+Packet capture / parsing: Scapy (preferred) OR ability to process uploaded PCAP / CSV.
+ML library: scikit-learn for model training and prediction.
+Database: SQLite (or simple JSON/CSV storage if DB is not necessary).
+Frontend:
+Either:
+A simple HTML + CSS + JavaScript setup, OR
+A React single-page application that calls backend APIs.
+Use a clean, modern, responsive layout with cards, tables, and charts.
+Charts & Visuals:
+Use any simple JS chart library (like Chart.js) or built-in charting in the chosen framework to show graphs.
+Structure:
+Separate frontend and backend code clearly (even if served from same app).
+Provide a README with instructions on how to run the app.
+========================================
+3. CORE FEATURES & MODULES
+🧩 3.1 Authentication (Optional but Preferred)
+Simple login system with:
+Username + password for admin (hardcoded or stored locally).
+After login, take user to the main Dashboard.
+No need for complex auth flows; this is just for basic realism.
+🖥 3.2 Main Dashboard Page
+Create a Dashboard page with:
+Top navbar/header:
+Project Title: “Network IDS using Machine Learning”
+Simple menu: Dashboard | Live/Offline Analysis | Visualizations | Reports | Help
+Summary KPI cards:
+Total Packets Analyzed (count)
+Total Alerts Detected (count)
+Normal vs Malicious percentage
+Breakdown of attack types (DoS / ARP Spoof / Port Scan count)
+Recent Alerts Table:
+Columns: Timestamp, Source IP, Destination IP, Protocol, Detected Attack Type, Confidence Score/Probability, Status (Normal / Suspicious).
+Color code:
+Normal – green
+Suspicious – yellow/red
+Different colors or badges for DoS, ARP spoof, Port scan.
+📡 3.3 Data Input & Packet Capture
+I want two modes:
+Mode A: Live/Simulated Capture
+Backend function that:
+If possible: uses Scapy sniff() or similar to capture packets from a specified network interface.
+If live capture is not allowed by environment, use a simulated packet generator that mimics real traffic with both normal and attack-type records.
+Create an API endpoint like /capture/start and /capture/stop (or similar) to manage capture/simulation.
+Stream or periodically send captured data to the frontend (e.g., via polling or simple refresh).
+Mode B: File Upload (PCAP/CSV)
+A page/section where the user can:
+Upload a PCAP file or CSV file containing network traffic.
+Backend parses this file, extracts features, runs ML model, and returns:
+Summary stats (total packets, number of flows, etc.)
+List of detected attacks.
+If PCAP parsing is complex, at least support CSV with columns like: timestamp, src_ip, dst_ip, src_port, dst_port, protocol, packet_length, flags, etc.
+🧮 3.4 Feature Extraction (Backend Logic)
+Implement a clear feature extraction pipeline. For each packet or flow, include features like:
+Source IP, Destination IP
+Source Port, Destination Port
+Protocol (TCP/UDP/ICMP etc.)
+Packet length
+TCP flags (SYN, ACK, FIN etc.) if applicable
+Time-related features (e.g., packets per second from same source, number of connections to different ports, etc.)
+You do NOT need to implement very advanced features; just enough to show the concept of feature engineering.
+🤖 3.5 Machine Learning Module
+Implement a simple ML pipeline:
+Use a basic supervised learning model like:
+RandomForestClassifier OR
+LogisticRegression OR
+DecisionTreeClassifier
+The model should classify each record into one of:
+Normal
+DoS
+ARP Spoof
+Port Scan
+If training from scratch is difficult:
+Create a small synthetic dataset with labeled examples for these four classes and train the model at startup, OR
+Save a pre-trained model file (e.g., .pkl) and load it in the backend.
+Expose an API endpoint like:
+/predict that accepts traffic features and returns:
+predicted_label (Normal / DoS / ARP Spoof / Port Scan)
+probability / confidence score.
+Also create:
+A function to evaluate the model and show metrics:
+Accuracy, Precision, Recall, F1-score
+Confusion matrix (numbers only, optional chart).
+📊 3.6 Visualizations Page
+Create a Visualizations page with:
+Pie chart / bar chart: Count of each attack type (Normal, DoS, ARP Spoof, Port Scan).
+Time-series line chart: Number of packets or attacks over time.
+Table/list of top talkers:
+IP addresses with highest number of packets or attacks.
+Option to filter by:
+Time window (e.g., last 5 mins, last 1 hour, all time)
+Attack type.
+📁 3.7 Logs & Export
+Store analysis logs (at least in memory or a simple DB/CSV).
+Provide an Export button:
+Export alerts and results as CSV.
+Optional: generate a simple PDF report summarizing:
+Total packets
+Total alerts
+Attack distribution
+Basic explanation of IDS and ML model
+📘 3.8 Help / Documentation Page (Inside the App)
+Add a Help / About / Documentation page which contains:
+Short explanation:
+What is an Intrusion Detection System (IDS)?
+Difference between normal traffic and attacks.
+Description of each attack type:
+DoS (high number of requests from one source to exhaust resources)
+ARP Spoof (forging ARP messages to associate attacker’s MAC with victim’s IP)
+Port Scan (rapidly scanning multiple ports to find open ones).
+Brief explanation of how ML is used:
+Data collection → Feature extraction → Model training → Prediction.
+Steps for teachers during viva:
+Login to app.
+Start live capture or upload file.
+Click “Analyze” to run ML model.
+Show alerts and charts on Dashboard and Visualizations page.
+Open Help page to explain theory.
+========================================
+4. UI / UX REQUIREMENTS
+Clean, modern, responsive design.
+Use a simple color theme (e.g., dark navbar with light content area).
+Use:
+Sidebar or top menu for navigation.
+Card components for key metrics.
+Tables for logs and alerts.
+Charts for traffic and attack stats.
+On smaller screens (mobile):
+Cards stack vertically,
+Tables are scrollable horizontally.
+========================================
+5. CODE QUALITY & PROJECT STRUCTURE
+Organize the project into clear folders, for example:
+backend/ for server & ML code
+frontend/ for UI code (if React or separate frontend)
+For the backend:
+Separate modules:
+capture.py – packet capture/simulation
+features.py – feature extraction functions
+model.py – ML training and prediction functions
+api.py or main.py – routes/endpoints
+For the frontend:
+Components/pages:
+Dashboard
+LiveAnalysis / UploadAnalysis
+Visualizations
+Reports
+Help
+Login (if implemented)
+Add clear comments explaining important parts of code:
+Where packets are captured
+How features are created
+How the ML model is loaded and used
+Create a detailed README.md that explains:
+Project description and objective
+Tech stack used
+How to install dependencies
+How to run backend
+How to run frontend
+How to use each feature (step-by-step)
+Possible future improvements (e.g., more attack types, deep learning models, integration with real router/switch).
+========================================
+6. DEMO FLOW (FOR VIVA)
+Please design the UX so that during a 5–10 minute viva/demo I can do this smoothly:
+Open the web app → login (if login is implemented).
+Go to Dashboard (see 0 stats initially).
+Either:
+Start live capture/simulation, OR
+Upload a sample PCAP/CSV file.
+Click an “Analyze / Run IDS” button.
+See:
+Packets processed count,
+Detected alerts with labels (Normal/DoS/ARP Spoof/Port Scan),
+Charts showing attack distribution.
+Open Visualizations page to show graphs.
+Go to Help page to explain theory to examiner.
+Optionally, export logs to CSV or show model performance metrics.
+========================================
+7. DELIVERABLES
+Complete code for frontend and backend.
+Any ML model files required (e.g., .pkl).
+README.md with setup & run instructions.
+If possible, brief inline documentation or comments suitable for a B.Tech 5th semester project.
+Make sure everything is simple, clear, and runnable on a normal machine without needing cloud services. The focus is on:
+Network packets
+ML-based anomaly/attack detection
+Clear visualization for DoS, ARP spoof, and port scan attacks.
+Build the entire project accordingly.
